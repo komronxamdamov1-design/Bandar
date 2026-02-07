@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BaydarShop</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-black text-white min-h-screen">
+
+<!-- HEADER -->
+<header class="p-4 md:p-6 border-b border-gray-700 flex flex-col md:flex-row gap-2 md:gap-0 justify-between items-center">
+  <h1 class="text-2xl md:text-3xl font-bold">🛒 BaydarShop</h1>
+  <p class="text-gray-400 text-sm">Telefonlar va texnika</p>
+</header>
+
+<!-- CATEGORY -->
+<section class="p-4 flex flex-wrap gap-2 justify-center">
+  <button onclick="filterCat('all')" class="cat">Barchasi</button>
+  <button onclick="filterCat('phone')" class="cat">📱 Telefon</button>
+  <button onclick="filterCat('home')" class="cat">🏠 Texnika</button>
+</section>
+
+<!-- PRODUCTS -->
+<main class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+  <div class="product" data-cat="phone">
+    <h2>iPhone 14</h2>
+    <p>9 500 000 so'm</p>
+    <button onclick="order('iPhone 14')">Buyurtma</button>
+  </div>
+
+  <div class="product" data-cat="phone">
+    <h2>Samsung S23</h2>
+    <p>8 200 000 so'm</p>
+    <button onclick="order('Samsung S23')">Buyurtma</button>
+  </div>
+
+  <div class="product" data-cat="home">
+    <h2>LG Xolodilnik</h2>
+    <p>6 900 000 so'm</p>
+    <button onclick="order('LG Xolodilnik')">Buyurtma</button>
+  </div>
+
+  <div class="product" data-cat="home">
+    <h2>Bosch Utyug</h2>
+    <p>1 100 000 so'm</p>
+    <button onclick="order('Bosch Utyug')">Buyurtma</button>
+  </div>
+</main>
+
+<!-- MODAL -->
+<div id="modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center p-4">
+  <div class="bg-gray-900 p-5 rounded-xl w-full max-w-sm">
+    <h3 class="text-xl font-bold mb-3">Buyurtma</h3>
+    <input id="phone" class="input" placeholder="Telefon raqam">
+    <button onclick="getLocation()" class="btn">📍 Lokatsiyani olish</button>
+    <button onclick="sendOrder()" class="btn-white">Yuborish</button>
+  </div>
+</div>
+
+<style>
+  .product{background:#111;padding:16px;border-radius:14px}
+  .product h2{font-weight:700}
+  .product button{margin-top:10px;width:100%;background:#fff;color:#000;padding:8px;border-radius:10px}
+  .cat{background:#222;padding:8px 14px;border-radius:999px;font-size:14px}
+  .input{width:100%;margin-bottom:10px;padding:10px;border-radius:8px;background:#000;border:1px solid #333}
+  .btn{width:100%;background:#333;padding:10px;border-radius:8px;margin-bottom:8px}
+  .btn-white{width:100%;background:#fff;color:#000;padding:10px;border-radius:8px;font-weight:bold}
+</style>
+
+<script>
+  let selectedProduct = '';
+  let locationData = null;
+
+  function filterCat(cat){
+    document.querySelectorAll('.product').forEach(p=>{
+      p.style.display = (cat==='all'||p.dataset.cat===cat) ? 'block' : 'none';
+    })
+  }
+
+  function order(name){
+    selectedProduct = name;
+    modal.classList.remove('hidden');
+  }
+
+  function getLocation(){
+    navigator.geolocation.getCurrentPosition(pos=>{
+      locationData = {
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude
+      };
+      alert('Lokatsiya olindi');
+    })
+  }
+
+  function sendOrder(){
+    if(!phone.value || !locationData){
+      alert('Maʼlumot yetarli emas');
+      return;
+    }
+    const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+    orders.push({
+      product: selectedProduct,
+      phone: phone.value,
+      location: locationData
+    });
+    localStorage.setItem('orders', JSON.stringify(orders));
+    modal.classList.add('hidden');
+    alert('Buyurtma yuborildi');
+  }
+
+  const modal = document.getElementById('modal');
+  const phone = document.getElementById('phone');
+</script>
+
+</body>
+</html>
